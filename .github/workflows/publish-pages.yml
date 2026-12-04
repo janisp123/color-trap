@@ -24,6 +24,7 @@ jobs:
       - name: Stage the public game only
         run: |
           install -D -m 0644 index.html "$RUNNER_TEMP/color-trap-public/index.html"
+          python3 tools/stamp_public_build.py "$RUNNER_TEMP/color-trap-public/index.html" "$GITHUB_SHA"
           install -D -m 0644 social/color-trap-v1.jpg "$RUNNER_TEMP/color-trap-public/social/color-trap-v1.jpg"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/color-trap-public/color-trap-build.txt"
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4

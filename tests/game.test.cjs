@@ -47,9 +47,21 @@ assert(warningAt(g.elapsed));assert(!warningAt(g.elapsed-1));
 test('release has no test panel and the script, card and translations are present',()=>{
  assert.doesNotMatch(html,/testToggle|testPanel|testStage|testRules|testSlow/);
  assert.doesNotMatch(html,/shapeSize|class="shape-size"|\.big-shapes|data-copy="bigger"/);
+ assert.match(html,/<details class="build-info"><summary aria-label="Build information"/);
+ assert.match(html,/id="publicBuild"><!-- public-build-label -->Unstamped preview/);
+ assert.match(html,/id="publicRevision"><!-- public-build-revision -->Not a published release/);
  const hash=crypto.createHash('sha256').update(script).digest('base64');
  assert.ok(html.includes('sha256-'+hash));
  assert.ok(html.includes('property="og:image"'));
  assert.ok(fs.statSync(join(dir,'social','color-trap-v1.jpg')).size>10000);
  state("assert.deepEqual(Object.keys(copy),['en','ru','lv']);for(const lang of ['ru','lv']) assert.deepEqual(Object.keys(copy[lang]).sort(),Object.keys(copy.en).sort());");
+});
+
+
+test('public build embeds its offline favicon',()=>{
+ const icon = html.match(/<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml,([^"]+)">/);
+ assert.ok(icon);
+ const svg = decodeURIComponent(icon[1]);
+ assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+ assert.match(svg, /viewBox="0 0 64 64"/);
 });
