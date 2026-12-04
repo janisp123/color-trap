@@ -47,6 +47,9 @@ assert(warningAt(g.elapsed));assert(!warningAt(g.elapsed-1));
 test('release has no test panel and the script, card and translations are present',()=>{
  assert.doesNotMatch(html,/testToggle|testPanel|testStage|testRules|testSlow/);
  assert.doesNotMatch(html,/shapeSize|class="shape-size"|\.big-shapes|data-copy="bigger"/);
+ assert.match(html,/<details class="build-info"><summary aria-label="Build information"/);
+ assert.match(html,/id="publicBuild"><!-- public-build-label -->Unstamped preview/);
+ assert.match(html,/id="publicRevision"><!-- public-build-revision -->Not a published release/);
  const hash=crypto.createHash('sha256').update(script).digest('base64');
  assert.ok(html.includes('sha256-'+hash));
  assert.ok(html.includes('property="og:image"'));
