@@ -1,7 +1,13 @@
 # Active project tasks
 
-## CT-001 — First public browser game
-- Status: IN_REVIEW; not deployed.
-- Source: final offline prototype with a five-minute run, three difficulty stages, EN/LV/RU, and one-second pre-change tap protection. No development controls, accounts or backend in the release.
-- Verify project protocol, exact game tests, playable landing and HTTPS share image. Keep the portfolio link in draft until the game is live.
-- Added by: dot (owner request). Implemented by: dot (candidate).
+| Task | Status | Next accepted evidence |
+| --- | --- | --- |
+| CT-001 — First public browser game | Shipped | Browser-only game live on the VPS and linked from the portfolio. Preserve offline play and keep development controls out of public releases. |
+| CT-002 — Preview build info and favicon | Preview verified | Exact build and favicon checked on GitHub Pages; public VPS update is separate. |
+| CT-003 — Hands-off VPS deploy | In review | Attach the checked release to its isolated VPS route, verify authority and isolation, obtain one-time setup approval, and verify an exact live D. |
+| CT-004 — Shared Android/browser solo parity | Next feature | One deterministic seeded run matches desktop and real Android; offline and resume pass. No Play registration or live service needed. |
+| CT-005 — Optional sign-in and cloud data | Planned | One Color Trap account on Android and browser, with verified progress, player isolation, logout and deletion. |
+| CT-006 — Private cross-play duel, then quick match | Planned | Android and browser reach one server-verified result, including reconnect and failure paths. |
+| CT-007 — Google Play privacy and publication | Conditional | Confirm public developer details before sharing Play test links. Complete closed testing and store disclosures; obtain separate publication approval. |
+
+[Roadmap and acceptance gates](ROADMAP.md). No payments or ads; the browser release remains available even if Play is not approved.
