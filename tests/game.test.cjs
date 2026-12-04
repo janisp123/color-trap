@@ -11,7 +11,7 @@ const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const state = code => {
   const marker = "$('start').addEventListener('click',start);reset();nextPrompt();makeBoard();render();\nbindLanguages();";
   assert.ok(script.includes(marker));
-  const body = script.replace(/\$\('shapeSize'\)\.addEventListener[\s\S]*?\n\}\);\n/,'').replace(marker, code);
+  const body = script.replace(marker, code);
   vm.runInNewContext(body,{assert});
 };
 
@@ -46,6 +46,7 @@ assert(warningAt(g.elapsed));assert(!warningAt(g.elapsed-1));
 `));
 test('release has no test panel and the script, card and translations are present',()=>{
  assert.doesNotMatch(html,/testToggle|testPanel|testStage|testRules|testSlow/);
+ assert.doesNotMatch(html,/shapeSize|class="shape-size"|\.big-shapes|data-copy="bigger"/);
  const hash=crypto.createHash('sha256').update(script).digest('base64');
  assert.ok(html.includes('sha256-'+hash));
  assert.ok(html.includes('property="og:image"'));
