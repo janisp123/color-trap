@@ -56,3 +56,12 @@ test('release has no test panel and the script, card and translations are presen
  assert.ok(fs.statSync(join(dir,'social','color-trap-v1.jpg')).size>10000);
  state("assert.deepEqual(Object.keys(copy),['en','ru','lv']);for(const lang of ['ru','lv']) assert.deepEqual(Object.keys(copy[lang]).sort(),Object.keys(copy.en).sort());");
 });
+
+
+test('public build embeds its offline favicon',()=>{
+ const icon = html.match(/<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml,([^"]+)">/);
+ assert.ok(icon);
+ const svg = decodeURIComponent(icon[1]);
+ assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+ assert.match(svg, /viewBox="0 0 64 64"/);
+});
