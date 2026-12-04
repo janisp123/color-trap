@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14172a"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-izFcu3WIw1jPglZhXVDkLfxD7Z79UJ1ZQlNvCFn8jXs='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="A five-minute colour and shape challenge by Janis Paegle. Play free in English, Latvian or Russian.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Color Trap">
+<meta property="og:description" content="Match colours and shapes before the clock runs out.">
+<meta property="og:url" content="https://colortrap.paegle.dev/">
+<meta property="og:image" content="https://colortrap.paegle.dev/social/color-trap-v1.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Color Trap title beside colourful geometric game pieces.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://colortrap.paegle.dev/social/color-trap-v1.jpg">
+<title>Color Trap — Focus Challenge</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0d1020;color:#f7f5ff}*{box-sizing:border-box}body{margin:0;padding:12px 9px 28px}button{font:inherit;cursor:pointer;touch-action:manipulation}.app{max-width:510px;margin:auto;padding:16px;border:1px solid #44445e;border-radius:22px;background:radial-gradient(ellipse at 30% -10%,#343660,transparent 58%),linear-gradient(145deg,#1d213c,#101425)}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.top b{letter-spacing:1.3px;font-size:15px}.top small{color:#bab2d5;font-size:10px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}.stat{padding:9px;border-radius:11px;background:#ffffff09;border:1px solid #ffffff13}.stat small{display:block;color:#a6a9c5;font-size:10px;font-weight:800}.stat strong{font-size:clamp(20px,7vw,27px);font-variant-numeric:tabular-nums}.stage{text-align:center;color:#c5bafa;font-size:11px;font-weight:850;margin:3px 0 11px;letter-spacing:.3px}.prompt{min-height:148px;display:flex;align-items:center;gap:11px;border:1px solid #9a87fa70;background:#ffffff09;border-radius:17px;padding:12px;overflow:hidden}
+.rule-box{position:relative;z-index:2;flex:0 0 62px;display:grid;align-content:center;gap:8px}
+.rule-card{min-height:50px;border:2px solid #aa91ff;background:#a088ff24;border-radius:12px;display:grid;place-items:center}
+.rule-card[hidden]{display:none}
+
+.rule-box.warning .rule-card{
+  border-color:#e4d7ff;box-shadow:0 0 0 2px #b49eff55;animation:flash .48s infinite
+}
+@keyframes flash{50%{background:#a78cff99;transform:scale(1.05)}}.rule-icons{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1px;font-size:36px;font-weight:950;line-height:1}.prompt-main{container-type:inline-size;flex:0 1 270px;margin-inline-start:auto;position:relative;min-width:0;height:125px;display:flex;align-items:center;justify-content:center;flex-direction:column;isolation:isolate} .big-shape{position:absolute;z-index:-1;fill:#484848;stroke:#c6c6c6;stroke-width:3;stroke-linejoin:round;width:min(124px,100%);height:124px;pointer-events:none}
+.big-shape .silhouette{display:none;vector-effect:non-scaling-stroke}
+.big-shape.circle .shape-circle,.big-shape.square .shape-square,.big-shape.triangle .shape-triangle,.big-shape.diamond .shape-diamond{display:block}
+.word.long-word{font-size:min(72px,calc(132cqi / var(--letters)))}.word{font-size:clamp(34px,12vw,72px);font-size:min(72px,24cqi);font-weight:950;letter-spacing:-1.6px;line-height:1.08;text-shadow:0 2px 5px #101321,0 0 2px #101321;white-space:nowrap}.board-wrap{position:relative;margin-top:12px}.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.tile{aspect-ratio:1.17;position:relative;border:1px solid #626262;border-radius:14px;background:#353535;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;overflow:hidden}.tile:active{transform:scale(.94)}.tile:focus-visible{outline:2px solid #fff;outline-offset:2px}.tile.correct{outline:3px solid #64e7b0}.tile.wrong{outline:3px solid #ff819b}.piece{width:48%;aspect-ratio:1;background:var(--piece-color);filter:drop-shadow(0 1px 7px #0005)}.piece.circle{border-radius:50%}.piece.square{border-radius:7px}.piece.triangle{clip-path:polygon(50% 0,100% 100%,0 100%)}.piece.diamond{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.feedback{text-align:center;min-height:37px;padding-top:12px;font-size:14px;font-weight:850;color:#9ceac4}.elapsed{text-align:center;padding-top:10px;color:#b6bad2;font-size:12px}@media(min-width:420px){.app{padding:21px}.tile{aspect-ratio:1.25}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.display-tools{display:flex;align-items:center;gap:8px}
+.shape-size{display:none;border:1px solid #7366a6;border-radius:8px;background:#1f233c;color:#f7f5ff;font-size:12px;padding:7px 10px}
+.shape-size[aria-pressed="true"]{border-color:#b49eff;background:#b49eff;color:#18122c}
+.shape-size:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(min-width:700px) and (hover:hover) and (pointer:fine){
+  .shape-size{display:inline-block}
+  .feedback{font-size:15px}
+  .elapsed{font-size:14px}
+  .big-shapes .piece{width:66%}
+  .big-shapes .prompt-main{height:150px}
+  .big-shapes .big-shape{width:146px;height:146px}
+}
+
+
+/* Start screen uses the same palette and shapes as the board. */
+.app:not(.playing) .top{justify-content:flex-end}
+.app:not(.playing) .top>b{display:none}
+.intro[hidden],#gameScreen[hidden],.intro-rules[hidden]{display:none}
+.intro{
+  padding:clamp(14px,4vw,25px);
+  border:1px solid #9a87fa70;border-radius:17px;
+  background:linear-gradient(150deg,#ffffff0b,#15182c77);
+}
+.intro-content{max-width:100%}
+.intro h1{
+  color:#f7f5ff;margin:0 0 7px;text-align:center;line-height:1.04;
+  text-transform:uppercase;letter-spacing:.025em;font-size:clamp(30px,8.5vw,47px);
+}
+.intro .challenge{color:#d8d0f0;text-align:center;font-size:clamp(14px,3.8vw,16px);margin:0 auto 15px;line-height:1.45}
+.intro .challenge strong,.intro .number{color:#c7afff}
+.intro .number{font-size:2rem;font-weight:850;font-variant-numeric:tabular-nums}
+.intro button{
+  display:block;margin:0 auto;border:1px solid #c9b8ff;border-radius:10px;color:#18122c;background:#b49eff;
+  padding:0 23px;min-height:44px;font-weight:900;font-size:15px;
+}
+.intro button:hover{background:#c9b8ff}
+.intro button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.intro-rules{display:grid;gap:8px;margin:17px 0 0;color:#e5e0f6;font-size:13px;line-height:1.37}
+.intro-rule-list,.intro-conditions{
+  background:#1114267a;border:1px solid #9a87fa44;border-radius:12px;padding:10px 12px;margin:0;
+}
+.intro-rule-list{list-style:none;display:grid;gap:5px}
+.intro-rule-list li{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:8px}
+.intro-symbol{
+  display:grid;place-items:center;min-height:25px;border:1px solid #aa91ff;border-radius:6px;
+  background:#a088ff24;color:#fff;font-size:17px;font-weight:900
+}
+.intro-conditions p{margin:0 0 6px}
+.intro-conditions p:last-child{margin:0}
+.intro-conditions strong{color:#e6d9ff}
+@media(min-width:700px){.intro-rules{font-size:14px}}
+
+.language-switch{display:flex;justify-content:center;gap:7px;margin:0 0 15px}
+.intro .language-switch button{
+  margin:0;padding:0 10px;min-width:44px;color:#ece6ff;background:#262442;border-color:#887bb3;font-size:13px;
+}
+.intro .language-switch button[aria-pressed="true"]{background:#b49eff;color:#18122c;border-color:#c9b8ff}
+</style></head>
+<body><main class="app">
+<div class="top"><b>◈ COLOR TRAP</b><div class="display-tools"><small data-copy="offline">OFFLINE · 1.0</small><button type="button" class="shape-size" id="shapeSize" aria-pressed="false" data-copy="bigger">Bigger shapes</button></div></div>
+<section id="overlay" class="intro" aria-labelledby="resultTitle">
+  <div class="intro-content">
+    <nav class="language-switch" aria-label="Language" data-label="language">
+      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ru" lang="ru" aria-label="Русский" aria-pressed="false">RU</button>
+      <button type="button" data-lang="lv" lang="lv" aria-label="Latviešu" aria-pressed="false">LV</button>
+    </nav>
+    <h1 id="resultTitle">Color Trap</h1>
+    <p id="resultText" class="challenge" hidden></p>
+    <button id="start" type="button">Start game</button>
+    <div class="intro-rules" id="introRules">
+      <ul class="intro-rule-list" aria-label="What to match" data-label="legend">
+        <li><span class="intro-symbol" aria-hidden="true">A</span><span data-html="wordHelp">Match the colour <strong>named by the word</strong>.</span></li>
+        <li><span class="intro-symbol" aria-hidden="true">🎨</span><span data-html="inkHelp">Match the <strong>colour of the letters</strong>.</span></li>
+        <li><span class="intro-symbol" aria-hidden="true">◇</span><span data-html="shapeHelp">Match the <strong>grey shape</strong> behind the word.</span></li>
+      </ul>
+      <div class="intro-conditions">
+        <p data-html="playHelp">Tap one tile that matches all shown symbols. Use the object’s colour, not the tile background.</p>
+        <p data-html="clockHelp">Start with <strong>30 seconds</strong>. The second correct tap in a row and every correct tap after it add <strong>+3 seconds</strong>. A mistake costs <strong>2 seconds</strong> and resets the streak.</p>
+        <p data-html="scoreHelp">Points increase with your streak and stage. A wrong tap costs <strong>15, 30, or 45 points</strong>, depending on the stage.</p>
+        <p data-html="stageHelp">The first rule stays for at least 10 correct taps. After that, rules change every 10–15 seconds. At <strong>1:30</strong>, match two rules; at <strong>3:00</strong>, wrong choices become more similar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="gameScreen" hidden>
+<div class="stats"><div class="stat"><small data-copy="score">SCORE</small><strong id="score">0</strong></div><div class="stat"><small data-copy="time">TIME LEFT</small><strong id="time">30s</strong></div><div class="stat"><small data-copy="streak">STREAK</small><strong id="streak">0</strong></div></div>
+<div class="stage" id="stage">STAGE 1 · ONE RULE</div>
+<div class="prompt"><div class="rule-box" id="ruleBox" role="group" aria-label="Current rules" data-label="rules">
+  <div class="rule-card" id="ruleCard0" role="img" aria-label="Rule: match the named colour"><span class="rule-icons" aria-hidden="true">A</span></div>
+  <div class="rule-card" id="ruleCard1" role="img" hidden><span class="rule-icons" aria-hidden="true"></span></div>
+</div><div class="prompt-main"><svg class="big-shape circle" id="shape" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+  <circle class="silhouette shape-circle" cx="60" cy="60" r="52"/>
+  <rect class="silhouette shape-square" x="9" y="9" width="102" height="102" rx="8"/>
+  <path class="silhouette shape-triangle" d="M60 7 115 111H5Z"/>
+  <path class="silhouette shape-diamond" d="M60 5 115 60 60 115 5 60Z"/>
+</svg><div class="word" id="word">GREEN</div></div></div>
+<div class="board-wrap"><div class="board" id="board"></div></div>
+<div class="feedback" id="feedback" aria-live="polite">Ready?</div>
+<div class="elapsed" id="elapsed">PLAYED 00:00</div>
+</div>
+</main>
+<script>
+'use strict';(()=>{
+const $=id=>document.getElementById(id);
+const copy={
+  "en": {
+    "wordHelp": "Match the colour <strong>named by the word</strong>.",
+    "inkHelp": "Match the <strong>colour of the letters</strong>.",
+    "shapeHelp": "Match the <strong>grey shape</strong> behind the word.",
+    "playHelp": "Tap one tile that matches all shown symbols. Use the object’s colour, not the tile background.",
+    "clockHelp": "Start with <strong>30 seconds</strong>. The second correct tap in a row and every correct tap after it add <strong>+3 seconds</strong>. A mistake costs <strong>2 seconds</strong> and resets the streak.",
+    "scoreHelp": "Points grow with your streak and stage. A wrong tap costs <strong>15, 30, or 45 points</strong> in Stages 1, 2, or 3. Your score can’t go below zero.",
+    "stageHelp": "The first rule stays for at least 10 correct taps. After that, rules change every 10–15 seconds. At <strong>1:30</strong>, match two rules; at <strong>3:00</strong>, wrong choices become more similar. The run lasts up to <strong>5 minutes</strong>. The symbols blink just before a change; taps don’t count while they blink.",
+    "language": "Language",
+    "legend": "What to match",
+    "rules": "Current rules",
+    "bigger": "Bigger shapes",
+    "offline": "OFFLINE · 1.0",
+    "score": "SCORE",
+    "time": "TIME LEFT",
+    "streak": "STREAK",
+    "start": "Start game",
+    "again": "Play again",
+    "complete": "Challenge complete!",
+    "timeout": "Time is up!",
+    "final": "Final score",
+    "played": "PLAYED",
+    "seconds": "s",
+    "stage": "STAGE",
+    "oneRule": "ONE RULE",
+    "twoRules": "TWO RULES",
+    "decoys": "CLOSER DECOYS",
+    "newStage": "★ NEW DIFFICULTY",
+    "newTask": "⚡ TASK + COLORS CHANGED",
+    "go": "GO!",
+    "wrong": "WRONG",
+    "pts": "PTS",
+    "roundComplete": "Round complete",
+    "ruleWord": "Match the named colour",
+    "ruleInk": "Match the letter colour",
+    "ruleShape": "Match the shape",
+    "colours": {
+      "red": "red",
+      "green": "green",
+      "blue": "blue",
+      "yellow": "yellow",
+      "purple": "purple"
+    },
+    "shapes": {
+      "circle": "circle",
+      "square": "square",
+      "triangle": "triangle",
+      "diamond": "diamond"
+    }
+  },
+  "ru": {
+    "wordHelp": "Выберите цвет, который <strong>назван в слове</strong>.",
+    "inkHelp": "Выберите <strong>цвет букв</strong>.",
+    "shapeHelp": "Выберите <strong>серую фигуру</strong> за словом.",
+    "playHelp": "Нажмите на одну плитку, которая подходит под все символы. Важен цвет фигуры, а не фон плитки.",
+    "clockHelp": "У вас <strong>30 секунд</strong>. Второй и каждый следующий правильный ответ подряд добавляют <strong>3 секунды</strong>. Ошибка отнимает <strong>2 секунды</strong> и сбрасывает серию.",
+    "scoreHelp": "Очки растут с серией и уровнем. Ошибка отнимает <strong>15, 30 или 45 очков</strong> на 1-м, 2-м или 3-м уровне. Счёт не опускается ниже нуля.",
+    "stageHelp": "Первое правило действует минимум 10 правильных ответов. Затем правила меняются каждые 10–15 секунд. На <strong>1:30</strong> действуют два правила, на <strong>3:00</strong> неверные варианты становятся похожими на правильные. Игра длится до <strong>5 минут</strong>. Перед сменой правила символы мигают; нажатия в это время не учитываются.",
+    "language": "Язык",
+    "legend": "Что выбирать",
+    "rules": "Текущие правила",
+    "bigger": "Крупнее фигуры",
+    "offline": "ОФЛАЙН · 1.0",
+    "score": "ОЧКИ",
+    "time": "ОСТАЛОСЬ",
+    "streak": "СЕРИЯ",
+    "start": "Начать игру",
+    "again": "Играть снова",
+    "complete": "Испытание пройдено!",
+    "timeout": "Время вышло!",
+    "final": "Итоговый счёт",
+    "played": "СЫГРАНО",
+    "seconds": "с",
+    "stage": "УРОВЕНЬ",
+    "oneRule": "ОДНО ПРАВИЛО",
+    "twoRules": "ДВА ПРАВИЛА",
+    "decoys": "ПОХОЖИЕ ВАРИАНТЫ",
+    "newStage": "★ НОВЫЙ УРОВЕНЬ",
+    "newTask": "⚡ НОВОЕ ЗАДАНИЕ",
+    "go": "НАЧАЛИ!",
+    "wrong": "ОШИБКА",
+    "pts": "ОЧК.",
+    "roundComplete": "Раунд завершён",
+    "ruleWord": "Цвет, названный в слове",
+    "ruleInk": "Цвет букв",
+    "ruleShape": "Форма фигуры",
+    "colours": {
+      "red": "красный",
+      "green": "зелёный",
+      "blue": "синий",
+      "yellow": "жёлтый",
+      "purple": "фиолетовый"
+    },
+    "shapes": {
+      "circle": "круг",
+      "square": "квадрат",
+      "triangle": "треугольник",
+      "diamond": "ромб"
+    }
+  },
+  "lv": {
+    "wordHelp": "Izvēlies krāsu, kas <strong>nosaukta vārdā</strong>.",
+    "inkHelp": "Izvēlies <strong>burtu krāsu</strong>.",
+    "shapeHelp": "Izvēlies <strong>pelēko formu</strong> aiz vārda.",
+    "playHelp": "Pieskaries vienam lauciņam, kas atbilst visiem simboliem. Svarīga ir figūras krāsa, nevis lauciņa fons.",
+    "clockHelp": "Sākumā ir <strong>30 sekundes</strong>. Otrā un katra nākamā pareizā atbilde pēc kārtas dod <strong>3 sekundes</strong>. Kļūda atņem <strong>2 sekundes</strong> un pārtrauc sēriju.",
+    "scoreHelp": "Punktu skaits aug līdz ar sēriju un līmeni. Kļūda atņem <strong>15, 30 vai 45 punktus</strong> 1., 2. vai 3. līmenī. Punktu skaits nevar būt mazāks par nulli.",
+    "stageHelp": "Pirmais noteikums paliek spēkā vismaz 10 pareizās atbildes. Pēc tam noteikumi mainās ik pēc 10–15 sekundēm. Pēc <strong>1:30</strong> jāievēro divi noteikumi; pēc <strong>3:00</strong> nepareizās atbildes kļūst līdzīgākas pareizajām. Spēle ilgst līdz <strong>5 minūtēm</strong>. Pirms maiņas simboli mirgo, un pieskārieni šajā brīdī netiek ieskaitīti.",
+    "language": "Valoda",
+    "legend": "Ko izvēlēties",
+    "rules": "Pašreizējie noteikumi",
+    "bigger": "Lielākas figūras",
+    "offline": "BEZSAISTĒ · 1.0",
+    "score": "PUNKTI",
+    "time": "ATLICIS",
+    "streak": "SĒRIJA",
+    "start": "Sākt spēli",
+    "again": "Spēlēt vēlreiz",
+    "complete": "Izaicinājums pabeigts!",
+    "timeout": "Laiks beidzies!",
+    "final": "Gala rezultāts",
+    "played": "NOSPĒLĒTS",
+    "seconds": "s",
+    "stage": "LĪMENIS",
+    "oneRule": "VIENS NOTEIKUMS",
+    "twoRules": "DIVI NOTEIKUMI",
+    "decoys": "LĪDZĪGAS ATBILDES",
+    "newStage": "★ JAUNS LĪMENIS",
+    "newTask": "⚡ JAUNS UZDEVUMS",
+    "go": "AIZIET!",
+    "wrong": "KĻŪDA",
+    "pts": "P.",
+    "roundComplete": "Kārta pabeigta",
+    "ruleWord": "Vārdā nosauktā krāsa",
+    "ruleInk": "Burtu krāsa",
+    "ruleShape": "Figūras forma",
+    "colours": {
+      "red": "sarkans",
+      "green": "zaļš",
+      "blue": "zils",
+      "yellow": "dzeltens",
+      "purple": "violets"
+    },
+    "shapes": {
+      "circle": "aplis",
+      "square": "kvadrāts",
+      "triangle": "trijstūris",
+      "diamond": "rombs"
+    }
+  }
+};
+let lang='en',lastResult=null;
+try{const saved=localStorage.getItem('color-trap:lang');if(Object.hasOwn(copy,saved))lang=saved}catch{}
+const tr=key=>copy[lang][key];
+function updateCopy(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-copy]').forEach(e=>e.textContent=tr(e.dataset.copy));
+  document.querySelectorAll('[data-html]').forEach(e=>e.innerHTML=tr(e.dataset.html));
+  document.querySelectorAll('[data-label]').forEach(e=>e.setAttribute('aria-label',tr(e.dataset.label)));
+  document.querySelectorAll('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===lang)));
+}
+function renderIntro(){
+  $('resultTitle').textContent=lastResult?tr(lastResult.complete?'complete':'timeout'):'Color Trap';
+  $('resultText').hidden=!lastResult;
+  if(lastResult){
+    const number=document.createElement('span');number.className='number';number.textContent=lastResult.score;
+    $('resultText').replaceChildren(tr('final'),document.createElement('br'),number,
+      document.createElement('br'),tr('played')+' '+formatElapsed(lastResult.elapsed));
+  }
+  $('introRules').hidden=Boolean(lastResult);
+  $('start').textContent=tr(lastResult?'again':'start');
+}
+function bindLanguages(){
+  document.querySelectorAll('[data-lang]').forEach(e=>e.addEventListener('click',()=>{
+    lang=e.dataset.lang;
+    try{localStorage.setItem('color-trap:lang',lang)}catch{}
+    updateCopy();renderIntro();
+  }));
+  updateCopy();renderIntro();
+}
+const palette={red:'#f36b7b',green:'#37d49b',blue:'#6da7ff',yellow:'#f5d365',purple:'#bd91f7'};
+const colorNames=Object.keys(palette),shapes=['circle','square','triangle','diamond'],RULES=['word','ink','shape'];
+const rand=n=>Math.floor(Math.random()*n),choice=a=>a[rand(a.length)],different=(a,v)=>choice(a.filter(x=>x!==v));
+function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const STAGE_TWO_MS=90_000,STAGE_THREE_MS=180_000,RUN_MS=300_000;
+let g,clock=null,advance=null,feedbackTimer=null,boardEpoch=0;
+function reset(){g={active:false,ruleSet:['word'],word:'green',ink:'blue',shape:'circle',score:0,streak:0,time:30000,elapsed:0,nextSwitch:Infinity,warmup:0,locked:false,last:0}}
+function stage(){return g.elapsed>=STAGE_THREE_MS?3:g.elapsed>=STAGE_TWO_MS?2:1}
+function stageRules(){
+  const count=stage()===1?1:2;
+  return count===1?[choice(RULES)]:shuffle([choice(['word','ink']),'shape']);
+}
+function ruleName(r){return tr(r==='word'?'ruleWord':r==='ink'?'ruleInk':'ruleShape')}
+function icon(r){return r==='word'?'A':r==='ink'?'🎨':'◇'}
+function note(msg,good=true){$('feedback').textContent=msg;$('feedback').style.color=good?'#9ceac4':'#ff91ae';clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>{if(g.active)$('feedback').textContent=''},1300)}
+function nextPrompt(){const prevWord=g.word,prevInk=g.ink,prevShape=g.shape;g.word=different(colorNames,prevWord);g.ink=choice(colorNames.filter(color=>color!==prevInk&&color!==g.word));g.shape=different(shapes,prevShape)}
+function requiredColor(){
+  return g.ruleSet.includes('word')?g.word:g.ruleSet.includes('ink')?g.ink:null;
+}
+function matches(t){
+  const color=requiredColor();
+  return (!color||t.ink===color)&&(!g.ruleSet.includes('shape')||t.shape===g.shape);
+}
+function makeTiles(){
+  const color=requiredColor(),needsShape=g.ruleSet.includes('shape'),twoRules=Boolean(color&&needsShape);
+  // Keep room for both kinds of near miss as well as every colour and shape.
+  const count=twoRules?2:2+rand(2);
+  const combinations=colorNames.flatMap(ink=>shapes.map(shape=>({ink,shape})));
+  const correct=shuffle(combinations.filter(matches)).slice(0,count);
+  while(correct.length<count)correct.push(correct[0]);
+  const wrong=combinations.filter(tile=>!matches(tile));
+  const signature=tile=>[color?tile.ink:'',needsShape?tile.shape:''].join('/');
+  const near=tile=>Number(tile.ink===color)+Number(tile.shape===g.shape)===1;
+  const harder=stage()===3&&color&&needsShape;
+  // Repeat a wrong answer group equally often without consuming all the slots needed for variety.
+  const decoy=choice(twoRules?wrong.filter(tile=>tile.ink!==color&&tile.shape===g.shape):wrong);
+  const group=shuffle(wrong.filter(tile=>signature(tile)===signature(decoy)));
+  const tiles=[...correct];
+  for(let i=0;i<count;i++)tiles.push(group[i%group.length]);
+  const remaining=wrong.filter(tile=>signature(tile)!==signature(decoy));
+  if(twoRules)tiles.push(choice(remaining.filter(tile=>tile.ink===color&&tile.shape!==g.shape)));
+  const missingColours=shuffle(colorNames.filter(ink=>!tiles.some(t=>t.ink===ink)));
+  const missingShapes=shuffle(shapes.filter(shape=>!tiles.some(t=>t.shape===shape)));
+  // A tile can cover both a missing colour and a missing shape.
+  const pick=pool=>{
+    const close=harder?pool.filter(near):[];
+    return choice(close.length?close:pool);
+  };
+  for(let i=0;i<Math.max(missingColours.length,missingShapes.length);i++){
+    const ink=missingColours[i],shape=missingShapes[i];
+    tiles.push(pick(remaining.filter(t=>(!ink||t.ink===ink)&&(!shape||t.shape===shape))));
+  }
+  while(tiles.length<9)tiles.push(pick(remaining));
+  return shuffle(tiles);
+}
+function makeBoard(){
+const options=makeTiles();
+const epoch=++boardEpoch;const holder=$('board');holder.replaceChildren();
+options.forEach(t=>{const btn=document.createElement('button');btn.type='button';btn.className='tile';btn.setAttribute('aria-label',`${tr('colours')[t.ink]} ${tr('shapes')[t.shape]}`);
+const piece=document.createElement('span');piece.className='piece '+t.shape;piece.style.setProperty('--piece-color',palette[t.ink]);btn.append(piece);
+btn.addEventListener('click',()=>tap(t,btn,epoch));holder.append(btn)})
+}
+function render(){renderWarning();const level=stage();$('score').textContent=g.score;$('time').textContent=Math.ceil(Math.max(0,g.time)/1000)+tr('seconds');$('time').style.color=g.time<7000?'#ff8b9b':'#f7f5ff';$('streak').textContent=g.streak;
+const stageDetail=tr(level===1?'oneRule':level===2?'twoRules':'decoys');
+$('stage').textContent=tr('stage')+' '+level+' · '+stageDetail;
+for(let i=0;i<2;i++){
+  const rule=g.ruleSet[i],card=$('ruleCard'+i);
+  card.hidden=!rule;
+  if(!rule)continue;
+  const name=ruleName(rule),symbol=icon(rule);
+  if(card.getAttribute('aria-label')!==name){
+    card.setAttribute('aria-label',name);
+    card.firstElementChild.textContent=symbol;
+  }
+}
+const word=$('word'), translated=tr('colours')[g.word].toLocaleUpperCase(lang);
+word.textContent=translated;word.style.color=palette[g.ink];
+word.classList.toggle('long-word',translated.length>6);word.style.setProperty('--letters',translated.length);
+$('shape').setAttribute('class','big-shape '+g.shape);
+$('elapsed').textContent=tr('played')+' '+formatElapsed(g.elapsed);
+}
+function formatElapsed(elapsed){
+ const sec=Math.floor(elapsed/1000);
+ return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+}
+function schedule(){g.nextSwitch=g.elapsed+10000+Math.random()*5000}
+const WARNING_MS=1000;
+function nextChangeAt(){
+  const level=stage();
+  const boundary=level===3?Infinity:level===1?STAGE_TWO_MS:STAGE_THREE_MS;
+  const scheduled=g.warmup>=10?g.nextSwitch:Infinity;
+  // Avoid changing twice in quick succession when the stage is about to advance.
+  return scheduled<boundary-WARNING_MS?scheduled:boundary;
+}
+function warningAt(elapsed){
+  return g.active&&nextChangeAt()-elapsed<=WARNING_MS;
+}
+function renderWarning(elapsed=g.elapsed){
+  $('ruleBox').classList.toggle('warning',warningAt(elapsed));
+}
+function protectWarmupEnd(elapsed){
+  if(g.warmup===10)g.nextSwitch=Math.max(g.nextSwitch,elapsed+WARNING_MS+100);
+}
+function switchTask(isStageChange=false){if(!g.active)return;clearTimeout(advance);g.locked=false;
+const old=g.ruleSet.join(',');let next=stageRules();if(!isStageChange){let attempts=0;while(next.join(',')===old&&attempts++<12)next=stageRules()}
+g.ruleSet=next;nextPrompt();schedule();makeBoard();render();note(tr(isStageChange?'newStage':'newTask'))}
+function timeBonus(streak){return streak>=2?3000:0}
+function pointsFor(level,streak){return level*(10+2*(streak-1))}
+function penaltyFor(level){return 15*level}
+function tap(t,b,epoch){if(!g.active||g.locked||epoch!==boardEpoch)return;
+const elapsed=g.elapsed+Math.max(0,performance.now()-g.last);
+if(warningAt(elapsed)){renderWarning(elapsed);return;}
+if(matches(t)){
+g.locked=true;g.streak++;const points=pointsFor(stage(),g.streak),bonus=timeBonus(g.streak);g.score+=points;g.time+=bonus;g.warmup++;protectWarmupEnd(elapsed);b.classList.add('correct');note('✓ +'+points+' '+tr('pts')+(bonus?' · +3 '+tr('seconds'):''));render();advance=setTimeout(()=>{if(!g.active)return;makeBoard();g.locked=false;render()},140)}
+else{
+const penalty=penaltyFor(stage());
+g.streak=0;g.score=Math.max(0,g.score-penalty);g.time=Math.max(0,g.time-2000);b.classList.add('wrong');note('✕ '+tr('wrong')+' · −'+penalty+' '+tr('pts')+' · −2 '+tr('seconds'),false);render();setTimeout(()=>b.classList.remove('wrong'),260);if(g.time<=0)finish(false)}
+}
+function start(){clearInterval(clock);clearTimeout(advance);clearTimeout(feedbackTimer);reset();g.active=true;g.last=performance.now();g.ruleSet=stageRules();$('overlay').hidden=true;$('gameScreen').hidden=false;document.querySelector('.app').classList.add('playing');nextPrompt();schedule();makeBoard();render();note(tr('go'));
+clock=setInterval(()=>{if(!g.active)return;const now=performance.now(),dt=Math.max(0,now-g.last);const oldStage=stage(),deadline=nextChangeAt();g.last=now;g.time-=dt;g.elapsed+=dt;
+if(g.elapsed>=RUN_MS){finish(true);return}if(g.time<=0){g.time=0;finish(false);return}
+if(stage()!==oldStage){switchTask(true)}else if(g.elapsed>=deadline){switchTask()}
+render()},100)
+}
+function finish(mastered){if(!g.active)return;g.active=false;clearInterval(clock);clearTimeout(advance);clearTimeout(feedbackTimer);$('overlay').hidden=false;$('gameScreen').hidden=true;document.querySelector('.app').classList.remove('playing');
+lastResult={complete:mastered,score:g.score,elapsed:g.elapsed};
+renderIntro();render();$('feedback').textContent=tr('roundComplete')}
+
+$('shapeSize').addEventListener('click',event=>{
+  const enabled=$('shapeSize').closest('main').classList.toggle('big-shapes');
+  event.currentTarget.setAttribute('aria-pressed',String(enabled));
+});
+$('start').addEventListener('click',start);reset();nextPrompt();makeBoard();render();
+bindLanguages();
+})();
+</script></body></html>
