@@ -1,5 +1,13 @@
-# Public project starter
+# Color Trap
 
-A small GitHub starter for public projects like browser games and static tools. Use **Use this template**, choose **Public**, then follow [setup](docs/NEW_PROJECT_SETUP.md).
+A five-minute colour and shape game by Janis Paegle. Match a tile before the clock runs out. Play in English, Latvian or Russian.
 
-The starter keeps a shared [TD list](docs/TD_LIST.md), [PR Conversation handoffs](docs/AGENT_PROTOCOL.md), a lightweight CI check, and an [importable branch ruleset](docs/github-rulesets/public-project.json). It does not enroll or deploy a site.
+Open `index.html` in a browser to play offline. No install, account, ads, analytics or backend. Online multiplayer and Android publishing are not part of this browser version.
+
+## Check
+
+Run `node --test tests/game.test.cjs` (Node.js 22+). The tests cover the board generator and rule transitions, streaks and the public build.
+
+## Publish
+
+Serve `index.html` and `social/` as static files over HTTPS. The intended URL is `https://colortrap.paegle.dev/`. Update the absolute share URLs in `index.html` if changing the domain. After any inline JavaScript change, update the matching script hash in the HTML security policy; tests fail if they disagree. Do not copy deployment credentials into this repo.
