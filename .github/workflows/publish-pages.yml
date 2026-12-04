@@ -1,0 +1,51 @@
+name: Publish static game
+on:
+  push:
+    branches: [pages-release]
+permissions:
+  contents: read
+concurrency:
+  group: public-pages
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.ref == 'refs/heads/pages-release' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 tools/check_project_protocol.py
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: node --test tests/game.test.cjs
+      - name: Stage the public game only
+        run: |
+          install -D -m 0644 index.html "$RUNNER_TEMP/color-trap-public/index.html"
+          install -D -m 0644 social/color-trap-v1.jpg "$RUNNER_TEMP/color-trap-public/social/color-trap-v1.jpg"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/color-trap-public/color-trap-build.txt"
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: ${{ runner.temp }}/color-trap-public
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm this is still the tip of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          test "$current" = "$GITHUB_SHA"
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
