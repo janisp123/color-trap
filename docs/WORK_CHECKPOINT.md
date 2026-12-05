@@ -1,7 +1,9 @@
-# Project checkpoint
+# Current working checkpoint
 
-Updated 2026-12-04. The first browser build is live at [colortrap.paegle.dev](https://colortrap.paegle.dev/) and linked from the portfolio. It is not the same release as the [Pages preview](https://janisp123.github.io/color-trap/) as of this checkpoint. Preview commit `2b72e8f8c71bb8ab59f534d018a4cff09a4c334b` includes the purple favicon, build info, and removal of Bigger Shapes; the public VPS still serves the initial build. Re-check the public marker and visible ⓘ instead of inferring deployment from a merge.
+Observed 2026-12-05 at repository `color-trap`, before this docs update. Fetch `main` and the matching PR/receipt before making changes.
 
-The public game is account-free. The [roadmap](ROADMAP.md) records the current Android/Play plan, no-monetization decision, home-address release gate, reusable identity design and private multiplayer slice. Treat older plans that include Play Billing or a ten-minute solo game as superseded.
+- **Production:** [Color Trap](https://colortrap.paegle.dev/). [GitHub Pages](https://janisp123.github.io/color-trap/) is a preview, not production. Static, account-free game.
+- **Verify:** Use the approved Color Trap VPS workflow. Check the production URL's visible ⓘ build identifier against the intended checked build, and confirm the favicon and Play entry. A Pages or `main` update does not establish a VPS release.
+- **Roadmap:** [ROADMAP.md](ROADMAP.md) covers the browser/Android plan, free release, and home-address privacy gate. Earlier ten-minute play and Play Billing plans are superseded.
 
-Next feature: deterministic solo parity on browser and a real Android device. Next release task: complete isolated VPS enrollment and verify exact production delivery without changing DNS. No release approval, credentials, or public disclosure authorization is recorded here.
+[Current tasks](TD_LIST.md) · [Public-safe launch checklist](https://github.com/janisp123/ai-project-template-public/blob/main/docs/NEW_PROJECT_SETUP.md#choose-and-record-the-release-target) · [Previous checkpoint, historical](https://github.com/janisp123/color-trap/blob/40ab40635c0b5f6cd1cd37290e4532280ec24ba2/docs/WORK_CHECKPOINT.md)
