@@ -5,8 +5,8 @@ Checkpoint: 2026-12-04. This is the handoff for future work, not authorization t
 ## What exists today
 
 - [Public game](https://colortrap.paegle.dev/) is a standalone browser build, also listed on [Projects](https://paegle.dev/projects/). It runs locally/offline from the HTML. There are no accounts, ads, analytics, payments, backend, or public Test controls.
-- [GitHub Pages preview](https://janisp123.github.io/color-trap/) is only for testing. The verified revision `2b72e8f8c71bb8ab59f534d018a4cff09a4c334b` adds the embedded purple favicon and a small top-left ⓘ with `public_v1_04122026_12.07` and the full revision. Bigger Shapes is gone. The public VPS still serves the first release as of this checkpoint. Check each served `color-trap-build.txt` before assuming it matches Git.
-- Keep the public address on the existing VPS. GitHub Pages does not replace it. `M` merges only; `D` targets an explicitly approved release path. The preview route works without SSH; hands-off VPS enrollment remains work in progress. Never put server access or production secrets in this public repository.
+- [GitHub Pages preview](https://janisp123.github.io/color-trap/) is only for testing. The verified revision `2b72e8f8c71bb8ab59f534d018a4cff09a4c334b` adds the embedded purple favicon and a small top-left ⓘ with `public_v1_04122026_12.07` and the full revision. Bigger Shapes is gone. The separately approved VPS deployment was verified on 2026-12-04 at `40ab40635c0b5f6cd1cd37290e4532280ec24ba2`. Read the current production `color-trap-build.txt` and ⓘ before assuming a newer build is live.
+- Keep the public address on the existing VPS. GitHub Pages does not replace it. `M` merges only; `D` targets an explicitly approved release path. The first hands-off VPS release was verified on 2026-12-04. Use its scoped path for approved routine updates, not the Pages preview. Never put server access or production secrets in this public repository.
 
 ## Agreed product scope
 
