@@ -1,5 +1,7 @@
 # Current working checkpoint
 
+- **2026-12-15:** No new product objective selected by governance repair. Recover only the explicit owner objective; do not select a new project or task on a wake or blocker. All existing review, privacy and publication gates remain binding.
+
 Observed 2026-12-05 at repository `color-trap`, before this docs update. Fetch `main` and the matching PR/receipt before making changes.
 
 - **Production:** [Color Trap](https://colortrap.paegle.dev/). [GitHub Pages](https://janisp123.github.io/color-trap/) is a preview, not production. Static, account-free game.
