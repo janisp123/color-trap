@@ -18,8 +18,8 @@ jobs:
       github.repository == 'janisp123/color-trap' && github.repository_id == '1483277055' &&
       github.actor == 'janisp123' && github.actor_id == '228176207' &&
       github.triggering_actor == 'janisp123' && github.run_attempt == '1' &&
-      github.ref == 'refs/heads/main' && github.ref_protected &&
-      github.workflow_ref == 'janisp123/color-trap/.github/workflows/preview-round-trip.yml@refs/heads/main' &&
+      github.ref == 'refs/heads/pages-release' &&
+      github.workflow_ref == 'janisp123/color-trap/.github/workflows/preview-round-trip.yml@refs/heads/pages-release' &&
       (inputs.operation == 'trial' || inputs.operation == 'restore')
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -42,7 +42,9 @@ jobs:
           MODE: ${{ inputs.operation }}
         run: |
           set -euo pipefail
-          test "$(gh api repos/janisp123/color-trap/git/ref/heads/main --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api repos/janisp123/color-trap/git/ref/heads/pages-release --jq .object.sha)" = "$GITHUB_SHA"
+          gh api repos/janisp123/color-trap/branches/main | jq -e --arg sha "$GITHUB_SHA" '
+            .protected == true and .commit.sha == $sha' >/dev/null
           gh api repos/janisp123/color-trap/pages | jq -e '
             .html_url == "https://janisp123.github.io/color-trap/" and
             .cname == null and .build_type == "workflow"' >/dev/null
