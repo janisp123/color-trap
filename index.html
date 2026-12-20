@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14172a"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2215%22%20fill%3D%22%23171a31%22%2F%3E%3Crect%20x%3D%223.5%22%20y%3D%223.5%22%20width%3D%2257%22%20height%3D%2257%22%20rx%3D%2213.5%22%20fill%3D%22none%22%20stroke%3D%22%23a78bfa%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M32%2010%2054%2032%2032%2054%2010%2032Z%22%20fill%3D%22%23a78bfa%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2210%22%20fill%3D%22%236ee7d2%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23171a31%22%2F%3E%3C%2Fsvg%3E"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yuHTvrt2y8TD0J1WgUdrAXgyVhkJo91/7GySrXz0vg4='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14172a"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2215%22%20fill%3D%22%23171a31%22%2F%3E%3Crect%20x%3D%223.5%22%20y%3D%223.5%22%20width%3D%2257%22%20height%3D%2257%22%20rx%3D%2213.5%22%20fill%3D%22none%22%20stroke%3D%22%23a78bfa%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M32%2010%2054%2032%2032%2054%2010%2032Z%22%20fill%3D%22%23a78bfa%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2210%22%20fill%3D%22%236ee7d2%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23171a31%22%2F%3E%3C%2Fsvg%3E"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ONA1SbyFuFERR6z2UnwPxSnrfXzBkUOo3r0a+b9BiRg='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="description" content="A five-minute colour and shape challenge by Janis Paegle. Play free in English, Latvian or Russian.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Color Trap">
@@ -377,24 +377,42 @@ options.forEach(t=>{const btn=document.createElement('button');btn.type='button'
 const piece=document.createElement('span');piece.className='piece '+t.shape;piece.style.setProperty('--piece-color',palette[t.ink]);btn.append(piece);
 btn.addEventListener('click',()=>tap(t,btn,epoch));holder.append(btn)})
 }
-function render(){renderWarning();const level=stage();$('score').textContent=g.score;$('time').textContent=Math.ceil(Math.max(0,g.time)/1000)+tr('seconds');$('time').style.color=g.time<7000?'#ff8b9b':'#f7f5ff';$('streak').textContent=g.streak;
+function setText(element,value){
+  const text=String(value);
+  if(element.textContent!==text)element.textContent=text;
+}
+let lowTimeShown,renderedInk;
+function renderClock(){
+  renderWarning();
+  const time=$('time'), lowTime=g.time<7000;
+  setText(time,Math.ceil(Math.max(0,g.time)/1000)+tr('seconds'));
+  if(lowTimeShown!==lowTime){
+    time.style.color=lowTime?'#ff8b9b':'#f7f5ff';
+    lowTimeShown=lowTime;
+  }
+  setText($('elapsed'),tr('played')+' '+formatElapsed(g.elapsed));
+}
+function render(){renderClock();const level=stage();setText($('score'),g.score);setText($('streak'),g.streak);
 const stageDetail=tr(level===1?'oneRule':level===2?'twoRules':'decoys');
-$('stage').textContent=tr('stage')+' '+level+' · '+stageDetail;
+setText($('stage'),tr('stage')+' '+level+' · '+stageDetail);
 for(let i=0;i<2;i++){
   const rule=g.ruleSet[i],card=$('ruleCard'+i);
-  card.hidden=!rule;
+  if(card.hidden!==!rule)card.hidden=!rule;
   if(!rule)continue;
   const name=ruleName(rule),symbol=icon(rule);
   if(card.getAttribute('aria-label')!==name){
     card.setAttribute('aria-label',name);
-    card.firstElementChild.textContent=symbol;
+    setText(card.firstElementChild,symbol);
   }
 }
 const word=$('word'), translated=tr('colours')[g.word].toLocaleUpperCase(lang);
-word.textContent=translated;word.style.color=palette[g.ink];
-word.classList.toggle('long-word',translated.length>6);word.style.setProperty('--letters',translated.length);
-$('shape').setAttribute('class','big-shape '+g.shape);
-$('elapsed').textContent=tr('played')+' '+formatElapsed(g.elapsed);
+setText(word,translated);
+if(renderedInk!==g.ink){word.style.color=palette[g.ink];renderedInk=g.ink}
+const longWord=translated.length>6;
+if(word.classList.contains('long-word')!==longWord)word.classList.toggle('long-word',longWord);
+if(word.style.getPropertyValue('--letters')!==String(translated.length))word.style.setProperty('--letters',translated.length);
+const shape=$('shape'), shapeClass='big-shape '+g.shape;
+if(shape.getAttribute('class')!==shapeClass)shape.setAttribute('class',shapeClass);
 }
 function formatElapsed(elapsed){
  const sec=Math.floor(elapsed/1000);
@@ -413,7 +431,8 @@ function warningAt(elapsed){
   return g.active&&nextChangeAt()-elapsed<=WARNING_MS;
 }
 function renderWarning(elapsed=g.elapsed){
-  $('ruleBox').classList.toggle('warning',warningAt(elapsed));
+  const rules=$('ruleBox').classList, warning=warningAt(elapsed);
+  if(rules.contains('warning')!==warning)rules.toggle('warning',warning);
 }
 function protectWarmupEnd(elapsed){
   if(g.warmup===10)g.nextSwitch=Math.max(g.nextSwitch,elapsed+WARNING_MS+100);
@@ -436,8 +455,8 @@ g.streak=0;g.score=Math.max(0,g.score-penalty);g.time=Math.max(0,g.time-2000);b.
 function start(){clearInterval(clock);clearTimeout(advance);clearTimeout(feedbackTimer);reset();g.active=true;g.last=performance.now();g.ruleSet=stageRules();$('overlay').hidden=true;$('gameScreen').hidden=false;document.querySelector('.app').classList.add('playing');nextPrompt();schedule();makeBoard();render();note(tr('go'));
 clock=setInterval(()=>{if(!g.active)return;const now=performance.now(),dt=Math.max(0,now-g.last);const oldStage=stage(),deadline=nextChangeAt();g.last=now;g.time-=dt;g.elapsed+=dt;
 if(g.elapsed>=RUN_MS){finish(true);return}if(g.time<=0){g.time=0;finish(false);return}
-if(stage()!==oldStage){switchTask(true)}else if(g.elapsed>=deadline){switchTask()}
-render()},100)
+if(stage()!==oldStage){switchTask(true)}else if(g.elapsed>=deadline){switchTask()}else{renderClock()}
+},100)
 }
 function finish(mastered){if(!g.active)return;g.active=false;clearInterval(clock);clearTimeout(advance);clearTimeout(feedbackTimer);$('overlay').hidden=false;$('gameScreen').hidden=true;document.querySelector('.app').classList.remove('playing');
 lastResult={complete:mastered,score:g.score,elapsed:g.elapsed};
