@@ -8,11 +8,11 @@ const crypto = require('node:crypto');
 const dir = join(__dirname, '..');
 const html = fs.readFileSync(join(dir,'index.html'),'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-const state = code => {
+const state = (code, globals={}) => {
   const marker = "$('start').addEventListener('click',start);reset();nextPrompt();makeBoard();render();\nbindLanguages();";
   assert.ok(script.includes(marker));
   const body = script.replace(marker, code);
-  vm.runInNewContext(body,{assert});
+  vm.runInNewContext(body,{assert,...globals});
 };
 
 test('every board keeps five colours, four shapes and one-tap answers',()=>state(`
@@ -64,4 +64,55 @@ test('public build embeds its offline favicon',()=>{
  const svg = decodeURIComponent(icon[1]);
  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
  assert.match(svg, /viewBox="0 0 64 64"/);
+});
+
+test('timer ticks only write when the displayed clock or warning changes',()=>{
+ const writes=[];
+ const interval={};
+ const el=key=>{
+  const attrs=new Map(), classes=new Set(), props=new Map();
+  let label='',color='',hidden=false;
+  return {
+   get textContent(){return label},set textContent(v){label=String(v);writes.push(key+':text')},
+   get hidden(){return hidden},set hidden(v){hidden=Boolean(v);writes.push(key+':hidden')},
+   style:{get color(){return color},set color(v){color=v;writes.push(key+':color')},
+    getPropertyValue:n=>props.get(n)??'',setProperty(n,v){props.set(n,String(v));writes.push(key+':'+n)}},
+   classList:{contains:n=>classes.has(n),toggle(n,v){
+    if(classes.has(n)===Boolean(v))return v;
+    if(v)classes.add(n);else classes.delete(n);
+    writes.push(key+':'+n);return v;
+   },add:n=>classes.add(n),remove:n=>classes.delete(n)},
+   getAttribute:n=>attrs.get(n)??null,setAttribute(n,v){attrs.set(n,String(v));writes.push(key+':'+n)},
+   firstElementChild:{set textContent(v){writes.push(key+':symbol')}},
+   addEventListener(){},append(){},replaceChildren(){writes.push(key+':children')}
+  };
+ };
+ const elements=new Map();
+ const document={
+  getElementById(id){if(!elements.has(id))elements.set(id,el(id));return elements.get(id)},
+  createElement:el,querySelector:()=>el('app'),querySelectorAll:()=>[]
+ };
+ const fakeClock={now:0};
+ state(`
+ start();
+ assert.equal(interval.delay,100);
+ writes.length=0;
+ for(let i=1;i<=9;i++){ fakeClock.now=i*100; interval.tick(); }
+ assert.equal(writes.length,0,'quiet ticks must not write to the DOM');
+ assert.equal(g.time,29100);
+ fakeClock.now=1000; interval.tick();
+ assert.equal(writes.join(','),'time:text,elapsed:text');
+ assert.equal($('time').textContent,'29s');
+ assert.equal($('elapsed').textContent,tr('played')+' 00:01');
+ g.warmup=10;g.nextSwitch=g.elapsed+1100;g.time=7100;
+ writes.length=0;fakeClock.now=1100;interval.tick();
+ assert.equal(writes.join(','),'ruleBox:warning,time:text');
+ assert.equal($('ruleBox').classList.contains('warning'),true);
+ writes.length=0;fakeClock.now=1200;interval.tick();
+ assert.equal(writes.join(','),'time:color');
+ writes.length=0;fakeClock.now=1300;interval.tick();
+ assert.equal(writes.length,0);
+ `,{document,writes,interval,fakeClock,performance:{now:()=>fakeClock.now},
+   setInterval(tick,delay){Object.assign(interval,{tick,delay})},
+   clearInterval(){},clearTimeout(){},setTimeout(){}});
 });
