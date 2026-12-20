@@ -1,5 +1,7 @@
 # Active project tasks
 
+**2026-12-15:** No new product work selected by Git repair. Planning entries do not select an active objective, and a wake or blocker never starts another task. Read only the explicitly selected entry and reconcile the latest PR/release evidence; older records are not current instructions.
+
 | Task | Status | Next accepted evidence |
 | --- | --- | --- |
 | CT-001 — First public browser game | Shipped | Browser-only game live on the VPS and linked from the portfolio. Preserve offline play and keep development controls out of public releases. |
