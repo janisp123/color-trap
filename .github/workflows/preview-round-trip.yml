@@ -1,0 +1,158 @@
+name: Color Trap preview round trip
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        required: true
+        options: [restore, trial]
+        default: restore
+permissions: {}
+concurrency:
+  group: public-pages
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'janisp123/color-trap' && github.repository_id == '1483277055' &&
+      github.actor == 'janisp123' && github.actor_id == '228176207' &&
+      github.triggering_actor == 'janisp123' && github.run_attempt == '1' &&
+      github.ref == 'refs/heads/pages-release' &&
+      github.workflow_ref == 'janisp123/color-trap/.github/workflows/preview-round-trip.yml@refs/heads/pages-release' &&
+      (inputs.operation == 'trial' || inputs.operation == 'restore')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    env:
+      OLD: 2b72e8f8c71bb8ab59f534d018a4cff09a4c334b
+      NEW: 09a798ed9ec2062f3f305b7ff3ecaccedb9a4547
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin preview destination and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.operation }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/janisp123/color-trap/git/ref/heads/pages-release --jq .object.sha)" = "$GITHUB_SHA"
+          gh api repos/janisp123/color-trap/branches/main | jq -e --arg sha "$GITHUB_SHA" '
+            .protected == true and .commit.sha == $sha' >/dev/null
+          gh api repos/janisp123/color-trap/pages | jq -e '
+            .html_url == "https://janisp123.github.io/color-trap/" and
+            .cname == null and .build_type == "workflow"' >/dev/null
+          if [[ $MODE == trial ]]; then
+            git merge-base --is-ancestor "$NEW" HEAD
+            git diff --exit-code --quiet "$NEW" HEAD -- . ':(exclude).github/workflows/preview-round-trip.yml'
+          fi
+      - name: Rebuild immutable packages and prepare external verification
+        run: |
+          set -euo pipefail
+          for sha in "$OLD" "$NEW"; do
+            git worktree add --detach "$RUNNER_TEMP/$sha" "$sha"
+            (
+              cd "$RUNNER_TEMP/$sha"
+              echo 'bfb84e993e1d6d1bf29d4911e7ee3d9304501896727ce4ca788d473357544901  tools/stamp_public_build.py' | sha256sum -c -
+              install -Dm644 index.html out/index.html
+              python3 -I tools/stamp_public_build.py out/index.html "$sha"
+              install -Dm644 social/color-trap-v1.jpg out/social/color-trap-v1.jpg
+              printf '%s\n' "$sha" > out/color-trap-build.txt
+              mv out "$GITHUB_WORKSPACE/$sha"
+            )
+          done
+          cat > "$RUNNER_TEMP/check" <<'CHECK'
+          set -euo pipefail
+          cd "$1"
+          if [[ $1 == "$OLD" ]]; then
+            html=7fec4c0a17592eb6db68514db5c38f208e952c5e1a1c9ae77274879cd842557a
+          else
+            test "$1" = "$NEW"
+            html=61855f4ad92b3a66d048f4591c63b20c9b68282734ef24eedeb0484bd2ded240
+          fi
+          echo "$html  index.html" | sha256sum -c -
+          echo 'b024e58c07b897d8202dd879cb91783286595d3a6c81e3303371b6c378bac0ea  social/color-trap-v1.jpg' | sha256sum -c -
+          printf '%s\n' "$1" | cmp - color-trap-build.txt
+          sha256sum index.html color-trap-build.txt social/color-trap-v1.jpg
+          du -sb .
+          [[ $2 == local ]] && exit 0
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          for file in color-trap-build.txt index.html social/color-trap-v1.jpg; do
+            for n in {1..10}; do
+              if curl -fsS --max-time 8 --max-filesize 200000 -H 'Cache-Control: no-cache' \
+                "https://janisp123.github.io/color-trap/$file?verify=$GITHUB_RUN_ID-$RANDOM-$n" \
+                -o "$tmp/data" && cmp -s "$file" "$tmp/data"; then break; fi
+              [[ $n != 10 ]] || exit 1
+              sleep 4
+            done
+            cp "$tmp/data" "$tmp/${file##*/}"
+          done
+          node - "$tmp/index.html" <<'JS'
+          const assert = require('node:assert/strict');
+          const html = require('node:fs').readFileSync(process.argv[2],'utf8');
+          const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+          const marker = "$('start').addEventListener('click',start);reset();nextPrompt();makeBoard();render();\nbindLanguages();";
+          assert(script.includes(marker));
+          require('node:vm').runInNewContext(script.replace(marker,
+            "reset();g.ruleSet=['word'];nextPrompt();const tiles=makeTiles();assert.equal(tiles.length,9);assert([2,3].includes(tiles.filter(matches).length));"),
+            {assert},{timeout:2000});
+          JS
+          echo "Verified $1 and playable board rules"
+          if [[ $2 == inject ]]; then
+            test "$1" = "$NEW"
+            if printf '%s\n' "$OLD" | cmp -s - "$tmp/color-trap-build.txt"; then exit 1; fi
+            echo "Expected rejection of wrong SHA $OLD"
+          fi
+          CHECK
+          bash "$RUNNER_TEMP/check" "$OLD" local
+          bash "$RUNNER_TEMP/check" "$NEW" local
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          name: baseline
+          path: ${{ env.OLD }}
+      - if: inputs.operation == 'trial'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          name: candidate
+          path: ${{ env.NEW }}
+      - if: inputs.operation == 'trial'
+        name: Require current preview byte parity
+        run: timeout 150 bash "$RUNNER_TEMP/check" "$OLD" live
+      - if: inputs.operation == 'restore'
+        name: Refuse unrelated preview revisions
+        run: |
+          timeout 145 bash "$RUNNER_TEMP/check" "$NEW" live ||
+            timeout 145 bash "$RUNNER_TEMP/check" "$OLD" live
+      - name: Exercise baseline deployment before candidate or recover independently
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+        with:
+          artifact_name: baseline
+          timeout: 300000
+      - run: /usr/bin/time -v timeout 180 bash "$RUNNER_TEMP/check" "$OLD" live
+      - name: Publish candidate
+        if: inputs.operation == 'trial'
+        id: publish
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+        with:
+          artifact_name: candidate
+          timeout: 300000
+      - if: inputs.operation == 'trial'
+        name: Verify candidate and inject wrong expected revision
+        run: /usr/bin/time -v timeout 180 bash "$RUNNER_TEMP/check" "$NEW" inject
+      - name: Restore even after failed candidate or verification
+        if: always() && inputs.operation == 'trial' && (steps.publish.outcome == 'success' || steps.publish.outcome == 'failure')
+        id: rollback
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+        with:
+          artifact_name: baseline
+          timeout: 300000
+      - name: Prove external restoration
+        if: always() && steps.rollback.outcome == 'success'
+        run: /usr/bin/time -v timeout 180 bash "$RUNNER_TEMP/check" "$OLD" live
