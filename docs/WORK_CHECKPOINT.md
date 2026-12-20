@@ -1,9 +1,9 @@
 # Current working checkpoint
 
-- **GIT-GOVERNANCE-001 — [draft PR #10](https://github.com/janisp123/color-trap/pull/10) (2026-12-20).** Codex prepared `dt2/git-governance-001` under Owner authorization for governance documentation only. **Do not merge or deploy.**
-- **Revision.** Reconciled `color-trap` draft head `aab73066f277a86886ca4c4e97e11dbab7cba8f3` with `janisp123/color-trap` main `84aec1386f7a13c75477f8afe7d2b0ddc81135ec`. The PR tracks the resulting head.
-- **Scope.** Linked the shared engineering guidance and clarified how to pause a blocked objective without starting unrelated work. Changed `AGENTS.md`, `docs/TD_LIST.md` and `docs/WORK_CHECKPOINT.md`.
-- **Checks and next action.** Earlier draft checks passed. The updated draft awaits independent review and required CI. Application tests were not run locally for this documentation change. Next, the coordinator should send the exact updated head for review and verify checks on that same revision.
+- **GIT-GOVERNANCE-001 — [draft PR #10](https://github.com/janisp123/color-trap/pull/10) (2026-12-20).** **PREPARED / DRAFT** · Codex is the sole writer on [dt2/git-governance-001](https://github.com/janisp123/color-trap/tree/dt2/git-governance-001) for this Owner-authorized governance documentation update. Integration remains on hold. **Do not merge or deploy.**
+- **Revision.** Reconciled `color-trap` draft head `aab73066f277a86886ca4c4e97e11dbab7cba8f3` with `janisp123/color-trap` main `84aec1386f7a13c75477f8afe7d2b0ddc81135ec`. The corrective follow-up started at `116a373a577925084bd43ee5c0da03d7f49ebb7c`. See the linked PR conversation for the resulting head and check receipt.
+- **Scope.** Linked the shared engineering guidance and clarified how to pause a blocked objective without starting unrelated work. Changed `AGENTS.md` and `docs/WORK_CHECKPOINT.md`.
+- **Checks and next action.** Local application tests were not run for this documentation change. The coordinator must obtain independent review and verify required checks on the final head. Recheck both if the head changes. Resume integration only after all gates pass and the explicit hold is lifted. Deployment requires separate authorization.
 
 Observed 2026-12-05 at repository `color-trap`, before this docs update. Fetch `main` and the matching PR/receipt before making changes.
 

@@ -1,6 +1,6 @@
 # Active project tasks
 
-**GIT-GOVERNANCE-001 — [draft PR #10](https://github.com/janisp123/color-trap/pull/10) (2026-12-20).** Documentation only. See the [checkpoint](WORK_CHECKPOINT.md) for review status and next action. No product work is selected. A wake, blocker or planning entry never authorizes a new task. Read only the selected entry and reconcile current PR and release evidence.
+**2026-12-15:** No new product work selected by Git repair. Planning entries do not select an active objective, and a wake or blocker never starts another task. Read only the explicitly selected entry and reconcile the latest PR/release evidence; older records are not current instructions.
 
 | Task | Status | Next accepted evidence |
 | --- | --- | --- |
