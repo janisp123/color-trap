@@ -1,6 +1,9 @@
 # Current working checkpoint
 
-- **2026-12-15:** No new product objective selected by governance repair. Recover only the explicit owner objective; do not select a new project or task on a wake or blocker. All existing review, privacy and publication gates remain binding.
+- **GIT-GOVERNANCE-001 — [draft PR #10](https://github.com/janisp123/color-trap/pull/10) (2026-12-20).** Codex prepared `dt2/git-governance-001` under Owner authorization for governance documentation only. **Do not merge or deploy.**
+- **Revision.** Reconciled `color-trap` draft head `aab73066f277a86886ca4c4e97e11dbab7cba8f3` with `janisp123/color-trap` main `84aec1386f7a13c75477f8afe7d2b0ddc81135ec`. The PR tracks the resulting head.
+- **Scope.** Linked the shared engineering guidance and clarified how to pause a blocked objective without starting unrelated work. Changed `AGENTS.md`, `docs/TD_LIST.md` and `docs/WORK_CHECKPOINT.md`.
+- **Checks and next action.** Earlier draft checks passed. The updated draft awaits independent review and required CI. Application tests were not run locally for this documentation change. Next, the coordinator should send the exact updated head for review and verify checks on that same revision.
 
 Observed 2026-12-05 at repository `color-trap`, before this docs update. Fetch `main` and the matching PR/receipt before making changes.
 
