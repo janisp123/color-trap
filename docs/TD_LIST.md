@@ -1,5 +1,11 @@
 # Active project tasks
 
+## Current inventory — 2027-01-01
+
+Main `e5ab5c65bd855e8c8bdf5376df4441582720af9e`; zero open PR or issue. CT-001/003 historic first public browser and VPS proof complete; CT-002 preview evidence remains preview only. CT-004 shared Android/browser solo parity remains unverified on physical Android. CT-006 owner-selected account-free two-player score competition can be prepared in the local multiplayer prototype, not live/publication authorized. CT-005 optional accounts and CT-007 Play disclosure/publication are parked; no registration, paid services, access or installation. Preserve existing free single-player game and local data; do not infer a live VPS release from Git or Pages. Historical table follows.
+
+## Prior record — historical (preserved verbatim)
+
 | Task | Status | Next accepted evidence |
 | --- | --- | --- |
 | CT-001 — First public browser game | Shipped | Browser-only game live on the VPS and linked from the portfolio. Preserve offline play and keep development controls out of public releases. |

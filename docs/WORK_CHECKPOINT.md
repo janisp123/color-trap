@@ -1,5 +1,11 @@
 # Current working checkpoint
 
+## Current checkpoint — 2027-01-01
+
+Main `e5ab5c65bd855e8c8bdf5376df4441582720af9e`; zero open PR/issues. Existing production browser game/account-free rules preserved; local multiplayer prototype (code/link, +1 correct and penalties for mistakes) is not production and does not authorize publishing. CT-004 parity pending real Android verification; CT-005/007 parked. Existing V5 release controls #317 are a separate infrastructure task. No production site navigation or fresh application test performed in this docs reconciliation.
+
+## Prior record — historical (preserved verbatim)
+
 Observed 2026-12-05 at repository `color-trap`, before this docs update. Fetch `main` and the matching PR/receipt before making changes.
 
 - **Production:** [Color Trap](https://colortrap.paegle.dev/). [GitHub Pages](https://janisp123.github.io/color-trap/) is a preview, not production. Static, account-free game.
